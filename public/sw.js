@@ -1,5 +1,5 @@
 /* Service worker do Letreiro de Coletas URA (GitHub Pages: /Letreiro-da-coleta/) */
-const VERSION = 'v1';
+const VERSION = 'v2';
 const CACHE = 'ura-letreiro-' + VERSION;
 const SCOPE_URL = new URL(self.registration.scope);
 const rel = (p) => new URL(p, SCOPE_URL).href;

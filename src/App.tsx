@@ -25,10 +25,12 @@ const DEFAULTS: Settings = {
   preAlertMinutes: 10,
   muted: false,
   paused: false,
-  showList: true,
+  showList: false,
 };
 
 const SETTINGS_KEY = 'ura_letreiro_settings_v1';
+// Marca a migração única para o modo faixa (lista de baixo recolhida por padrão).
+const SLIM_MIGRATION_KEY = 'ura_letreiro_slim_v2';
 const CONFIRMED_KEY = 'ura_letreiro_confirmed_v1';
 const ALERT_WINDOW_MIN = 5; // "hora da coleta" fica ativa por 5 min ou até confirmar
 const SPEED_PX: Record<Speed, number> = { lento: 45, medio: 80, rapido: 130 };
@@ -36,9 +38,14 @@ const SPEED_PX: Record<Speed, number> = { lento: 45, medio: 80, rapido: 130 };
 function loadSettings(): Settings {
   try {
     const raw = localStorage.getItem(SETTINGS_KEY);
+    const migrated = localStorage.getItem(SLIM_MIGRATION_KEY) === '1';
+    if (!migrated) localStorage.setItem(SLIM_MIGRATION_KEY, '1');
     if (!raw) return DEFAULTS;
     const parsed = JSON.parse(raw) as Partial<Settings>;
-    return { ...DEFAULTS, ...parsed, areas: Array.isArray(parsed.areas) ? parsed.areas : [] };
+    const merged = { ...DEFAULTS, ...parsed, areas: Array.isArray(parsed.areas) ? parsed.areas : [] };
+    // Antes a lista vinha aberta por padrão; recolhe uma vez. Depois disso vale a escolha do usuário.
+    if (!migrated) merged.showList = false;
+    return merged;
   } catch {
     return DEFAULTS;
   }
@@ -364,6 +371,11 @@ export default function App() {
   else if (phase === 'pre') statusText = '▲ CHEGANDO ' + slotTime + ' · em ' + fmtCountdown(active.msToSlot);
   else statusText = 'PRÓXIMA ' + slotTime + ' · em ' + fmtCountdown(active.msToSlot);
 
+  let shortStatus: string;
+  if (phase === 'now') shortStatus = '● AGORA ' + slotTime;
+  else if (phase === 'pre') shortStatus = '▲ ' + slotTime + ' · ' + fmtCountdown(active.msToSlot);
+  else shortStatus = 'PRÓX ' + slotTime + ' · ' + fmtCountdown(active.msToSlot);
+
   const listTitle = shiftMode
     ? 'Turno atual ' + shift.label
     : phase === 'now'
@@ -408,11 +420,13 @@ export default function App() {
       <div className="strip">
         <div className="pin">
           <div className="pin-top">
-            <span className="brand">LETREIRO URA</span>
             <span className="clock" aria-label="Hora da Bahia">{clock}</span>
           </div>
           <div className="pin-status">
-            <span className="status">{statusText}</span>
+            <span className="status">
+              <span className="st-full">{statusText}</span>
+              <span className="st-short">{shortStatus}</span>
+            </span>
             {phase === 'now' && (
               <button className="btn confirm" onClick={confirm}>
                 Confirmar
@@ -448,12 +462,12 @@ export default function App() {
           >
             {settings.muted ? '🔇' : '🔊'}
           </button>
-          <button className="btn" onClick={testAlert} title="Testar alerta">
-            Testar
+          <button className="btn icon" onClick={testAlert} title="Testar alerta" aria-label="Testar alerta">
+            ⚑
           </button>
           {installEvt && !standalone && (
-            <button className="btn" onClick={install} title="Instalar aplicativo">
-              Instalar
+            <button className="btn icon" onClick={install} title="Instalar aplicativo" aria-label="Instalar aplicativo">
+              ⤓
             </button>
           )}
           <button
