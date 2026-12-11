@@ -1,0 +1,34 @@
+{
+  "name": "Letreiro de Coletas URA",
+  "short_name": "Letreiro URA",
+  "description": "Letreiro amarelo estilo bolsa de valores com os pontos de coleta do momento na URA",
+  "start_url": "/Letreiro-da-coleta/",
+  "scope": "/Letreiro-da-coleta/",
+  "id": "/Letreiro-da-coleta/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#09090b",
+  "theme_color": "#eab308",
+  "lang": "pt-BR",
+  "dir": "ltr",
+  "icons": [
+    {
+      "src": "/Letreiro-da-coleta/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/Letreiro-da-coleta/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/Letreiro-da-coleta/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
